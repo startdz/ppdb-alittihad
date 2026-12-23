@@ -30,7 +30,7 @@ export const fees: FeeItem[] = [
   {
     id: "pendaftaran",
     label: "Pendaftaran",
-    amount: 730_000,
+    amount: 330_000,
     color: "#f2b43a",
   },
   { id: "mpls", label: "MPLS", amount: 150_000, color: "#f7d58a" },
