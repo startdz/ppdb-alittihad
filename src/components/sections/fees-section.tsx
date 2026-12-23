@@ -1,14 +1,16 @@
+import { LandmarkIcon } from "lucide-react";
+
 import { CostBar } from "@/components/sections/cost-bar";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { siteConfig } from "@/config/site";
-import { fees, feeTotal } from "@/data/ppdb";
+import { fees, feeTotal, paymentInfo } from "@/data/ppdb";
 import { formatRupiah } from "@/lib/format";
 
 export function FeesSection() {
-  // const largest = fees.reduce((max, fee) =>
-  //   fee.amount > max.amount ? fee : max,
-  // );
-  // const largestShare = Math.round((largest.amount / feeTotal) * 100);
+  const largest = fees.reduce((max, fee) =>
+    fee.amount > max.amount ? fee : max,
+  );
+  const largestShare = Math.round((largest.amount / feeTotal) * 100);
 
   return (
     <section
@@ -32,11 +34,28 @@ export function FeesSection() {
             </p>
             <CostBar items={fees} className="mt-6" />
             <p className="mt-3 text-sm text-muted-foreground">
-              Panjang tiap warna menunjukkan porsi komponen terhadap jumlah.
-              {/* {" "}
+              Panjang tiap warna menunjukkan porsi komponen terhadap jumlah.{" "}
               {largest.label} adalah komponen terbesar ({largestShare}% dari
-              jumlah). */}
+              jumlah).
             </p>
+            <div className="mt-8 rounded-xl border border-border bg-background p-5">
+              <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <LandmarkIcon aria-hidden="true" className="size-4" />
+                Pembayaran biaya pendaftaran
+              </p>
+              <p className="mt-2 text-base">
+                Transfer ke rekening {paymentInfo.bank}
+              </p>
+              <p className="font-heading text-3xl font-extrabold tracking-wide tabular-nums">
+                {paymentInfo.accountNumber}
+              </p>
+              <p className="text-base text-muted-foreground">
+                a.n. {paymentInfo.accountName}
+              </p>
+              <p className="mt-3 text-sm text-muted-foreground">
+                Setelah transfer, konfirmasikan pembayaran ke panitia.
+              </p>
+            </div>
           </div>
           <table className="w-full text-base">
             <caption className="sr-only">

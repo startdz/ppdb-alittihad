@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { formatRupiah } from "@/lib/format";
 import type { FaqItem, FeeItem, FlowStep, InfoCard } from "@/types/ppdb";
 
 /**
@@ -6,6 +7,10 @@ import type { FaqItem, FeeItem, FlowStep, InfoCard } from "@/types/ppdb";
  * (sheet biaya gid=359033593 dan sheet alur gid=1904423429).
  * Website ppdb.sditaddawah.sch.id hanya dipakai sebagai referensi struktur dan desain;
  * tidak ada datanya yang disalin ke sini.
+ *
+ * PERUBAHAN MANUAL dari spreadsheet (atas permintaan pengelola):
+ * - Biaya Pendaftaran: Rp 330.000 di sheet -> Rp 730.000.
+ * - Info pembayaran via transfer rekening ditambahkan (paymentInfo di bawah).
  *
  * DATA YANG BELUM ADA (cari "TODO" di file ini dan di src/config/site.ts):
  * - TODO: daftar persyaratan dan dokumen pendaftaran
@@ -20,12 +25,12 @@ export const schedule = {
   closes: "sampai kuota terpenuhi",
 } as const;
 
-/** Urutan dan nominal sama dengan sheet "Rincian Biaya". */
+/** Urutan dan komponen sama dengan sheet "Rincian Biaya"; nominal Pendaftaran sudah diperbarui (lihat catatan di atas). */
 export const fees: FeeItem[] = [
   {
     id: "pendaftaran",
     label: "Pendaftaran",
-    amount: 330_000,
+    amount: 730_000,
     color: "#f2b43a",
   },
   { id: "mpls", label: "MPLS", amount: 150_000, color: "#f7d58a" },
@@ -36,10 +41,19 @@ export const fees: FeeItem[] = [
   { id: "spp-juli", label: "SPP Juli", amount: 450_000, color: "#12302b" },
 ];
 
-/** Jumlah di sheet: Rp 7.000.000. Dihitung dari komponen agar selalu konsisten. */
+/** Dihitung dari komponen agar selalu konsisten (sheet asli: Rp 7.000.000 dengan pendaftaran Rp 330.000). */
 export const feeTotal = fees.reduce((sum, fee) => sum + fee.amount, 0);
 
 export const registrationFee = fees[0].amount;
+
+/** Rekening resmi untuk pembayaran biaya pendaftaran via transfer. */
+export const paymentInfo = {
+  bank: "BSI",
+  accountNumber: "7285940437",
+  accountName: "MI Al Ittihad",
+} as const;
+
+const paymentSentence = `via transfer ke rekening ${paymentInfo.bank} ${paymentInfo.accountNumber} a.n. ${paymentInfo.accountName}`;
 
 /**
  * Urutan langkah 1-3 jelas dari sheet. Urutan langkah 4-6 DISIMPULKAN dari tata letak
@@ -54,7 +68,7 @@ export const flowSteps: FlowStep[] = [
   {
     id: "bayar",
     title: "Bayar biaya pendaftaran",
-    description: "Lakukan pembayaran biaya pendaftaran sebesar Rp 330.000.",
+    description: `Lakukan pembayaran biaya pendaftaran sebesar ${formatRupiah(registrationFee)} ${paymentSentence}.`,
   },
   {
     id: "konfirmasi",
@@ -113,8 +127,13 @@ export const faqs: FaqItem[] = [
   {
     id: "biaya-pendaftaran",
     question: "Berapa biaya pendaftaran?",
-    answer:
-      "Biaya pendaftaran Rp 330.000. Rincian biaya lainnya ada di bagian Biaya.",
+    answer: `Biaya pendaftaran ${formatRupiah(registrationFee)}. Rincian biaya lainnya ada di bagian Biaya.`,
+    verified: true,
+  },
+  {
+    id: "cara-bayar",
+    question: "Bagaimana cara membayar biaya pendaftaran?",
+    answer: `Pembayaran biaya pendaftaran dapat dilakukan ${paymentSentence}. Setelah transfer, konfirmasikan pembayaran ke panitia.`,
     verified: true,
   },
   {
